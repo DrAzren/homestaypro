@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+
+/* ───────────────────────── HomestayPro design tokens ─────────────────────────
+   Brand: Deep Navy #172B4D · Royal Blue #4169E1 · Soft Sky #DCEBFF
+   Spacing follows Tailwind's 4px base used in 8px steps (2, 4, 6, 8 …).      */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-navy-950: #0b1730;
+  --color-navy-900: #10203d;
+  --color-navy: #172b4d;
+  --color-navy-700: #253858;
+  --color-navy-600: #344563;
+
+  --color-ink: #172b4d;
+  --color-ink-2: #42526e;
+  --color-muted: #6b778c;
+  --color-faint: #97a0af;
+
+  --color-royal: #4169e1;
+  --color-royal-600: #3457c7;
+  --color-royal-700: #2a47a6;
+  --color-royal-50: #eef3ff;
+  --color-sky: #dcebff;
+
+  --color-canvas: #f7f9fc;
+  --color-surface: #ffffff;
+  --color-line: #e4e9f2;
+  --color-line-soft: #eef1f6;
+
+  --color-success: #16a36a;
+  --color-success-soft: #e6f6ee;
+  --color-success-ink: #0b7a4d;
+  --color-warning: #f4a340;
+  --color-warning-soft: #fef3e2;
+  --color-warning-ink: #a15c07;
+  --color-danger: #e45858;
+  --color-danger-soft: #fcebeb;
+  --color-danger-ink: #b93030;
+  --color-slate: #8993a4;
+  --color-slate-soft: #eef0f4;
+
+  /* Chart series — fixed categorical order, validated for colour-vision safety */
+  --color-series-1: #4169e1;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+  --color-series-6: #008a17;
+  --color-series-7: #6a4ce2;
+  --color-series-8: #ec4647;
+
+  --radius-card: 18px;
+  --radius-control: 12px;
+
+  --shadow-card: 0 1px 2px rgb(23 43 77 / 0.04), 0 4px 16px -6px rgb(23 43 77 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(23 43 77 / 0.05), 0 16px 32px -12px rgb(23 43 77 / 0.18);
+  --shadow-pop: 0 4px 8px rgb(23 43 77 / 0.06), 0 24px 48px -16px rgb(23 43 77 / 0.28);
+
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    font-feature-settings: "cv11", "ss01";
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-sky);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-royal);
+    outline-offset: 2px;
+  }
+  button, [role="button"], a, select, summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@utility card-hover {
+  transition: transform 240ms var(--ease-smooth), box-shadow 240ms var(--ease-smooth), border-color 240ms var(--ease-smooth);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: #d5dcea;
+  }
+}
+
+@utility glass {
+  background: rgb(255 255 255 / 0.86);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+
+@utility skeleton {
+  border-radius: 10px;
+  background: linear-gradient(90deg, #edf0f5 25%, #f6f8fb 37%, #edf0f5 63%);
+  background-size: 400% 100%;
+  animation: var(--animate-shimmer);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #d5dcea transparent;
+}
+
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+/* Recharts: recessive grid + no focus ring on the svg surface */
+.recharts-surface:focus,
+.recharts-wrapper:focus,
+.recharts-wrapper *:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
