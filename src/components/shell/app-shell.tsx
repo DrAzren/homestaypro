@@ -132,7 +132,7 @@ function BottomNav() {
   return (
     <nav
       aria-label={t("Quick navigation", "Navigasi pantas")}
-      className="no-print glass pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line lg:hidden"
+      className="no-print bg-surface/95 backdrop-blur-xl pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line lg:hidden"
     >
       <div className="mx-auto flex h-16 max-w-lg items-stretch justify-around px-2">
         {items.map((item) => {
@@ -201,8 +201,8 @@ function AccessGuard({ children }: { children: React.ReactNode }) {
           icon={Lock}
           title={t(`${item.en} is part of the ${needed.name} plan`, `${item.ms} termasuk dalam pelan ${needed.name}`)}
           description={t(
-            `Upgrade to ${needed.name} (RM${needed.price.toFixed(2)}/month) to use this feature. Your existing records are kept.`,
-            `Naik taraf ke ${needed.name} (RM${needed.price.toFixed(2)}/bulan) untuk menggunakan ciri ini. Rekod sedia ada anda dikekalkan.`,
+            `Upgrade to ${needed.name} (RM ${needed.price.toFixed(2)} a month) to use this feature. Your existing records are kept.`,
+            `Naik taraf ke ${needed.name} (RM ${needed.price.toFixed(2)} sebulan) untuk menggunakan ciri ini. Rekod sedia ada anda dikekalkan.`,
           )}
           action={
             <Button asChild>
