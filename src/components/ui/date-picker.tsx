@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
+import { useResetOn } from "./use-last";
 import { addDays, addMonths, endOfMonth, startOfMonth, startOfWeek, today, weekday } from "@/lib/dates";
 import { fmtDate, fmtMonth } from "@/lib/format";
 import type { ISODate, Period } from "@/lib/types";
@@ -42,9 +43,9 @@ export function MiniCalendar({
   const days: ISODate[] = [];
   for (let d = gridStart; d <= last || weekday(d) !== 1; d = addDays(d, 1)) days.push(d);
   const now = today();
-  const dirRef = React.useRef(1);
+  const [dir, setDir] = React.useState(1);
   const go = (n: number) => {
-    dirRef.current = n;
+    setDir(n);
     onMonthChange(addMonths(first, n));
   };
 
@@ -79,9 +80,9 @@ export function MiniCalendar({
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
           key={first}
-          initial={{ opacity: 0, x: 16 * dirRef.current }}
+          initial={{ opacity: 0, x: 16 * dir }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -16 * dirRef.current }}
+          exit={{ opacity: 0, x: -16 * dir }}
           transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
           className="grid grid-cols-7 gap-y-0.5"
         >
@@ -119,7 +120,7 @@ export function MiniCalendar({
 }
 
 const triggerClass =
-  "flex h-10 w-full items-center gap-2 rounded-[12px] border border-line bg-surface px-3 text-left text-sm text-ink transition-[border-color,box-shadow] duration-200 hover:border-[#cfd7e6] focus:border-royal focus:outline-none focus:ring-4 focus:ring-royal/12 aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted";
+  "flex h-10 w-full items-center gap-2 rounded-[12px] border border-line bg-surface px-3 text-left text-sm text-ink transition-[border-color,box-shadow] duration-200 hover:border-[#cfd7e6] focus:border-royal focus:outline-none focus:ring-4 focus:ring-royal/12 data-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted";
 
 /** Single date picker. Always shows DD/MM/YYYY regardless of the browser locale. */
 export function DatePicker({
@@ -147,14 +148,14 @@ export function DatePicker({
 }) {
   const [open, setOpen] = React.useState(false);
   const [month, setMonth] = React.useState<ISODate>(value || min || today());
-  React.useEffect(() => {
+  useResetOn(open, (open) => {
     if (open) setMonth(value || min || today());
-  }, [open, value, min]);
+  });
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" id={id} disabled={disabled} aria-invalid={invalid || undefined} className={cn(triggerClass, className)}>
+        <button type="button" id={id} disabled={disabled} data-invalid={invalid || undefined} className={cn(triggerClass, className)}>
           <CalendarDays className="size-4 shrink-0 text-muted" />
           <span className={cn("tabular truncate", !value && "text-faint")}>{value ? fmtDate(value) : (placeholder ?? "DD/MM/YYYY")}</span>
         </button>
@@ -195,12 +196,12 @@ export function DateRangePicker({
   const [draft, setDraft] = React.useState<{ from: ISODate | null; to: ISODate | null }>({ from: null, to: null });
   const [month, setMonth] = React.useState<ISODate>(value?.from ?? today());
 
-  React.useEffect(() => {
+  useResetOn(open, (open) => {
     if (open) {
       setDraft({ from: value?.from ?? null, to: value?.to ?? null });
       setMonth(value?.from ?? today());
     }
-  }, [open, value]);
+  });
 
   const select = (d: ISODate) => {
     if (!draft.from || draft.to) {

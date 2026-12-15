@@ -281,7 +281,7 @@ export function Tabs<V extends string>({
 
 export function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="scroll-thin w-full overflow-x-auto">
+    <div className="scroll-thin relative w-full overflow-x-auto">
       <table className={cn("w-full border-collapse text-left text-sm", className)} {...props} />
     </div>
   );

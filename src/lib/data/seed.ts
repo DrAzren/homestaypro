@@ -78,6 +78,15 @@ const GUESTS: [name: string, country: string, pref: string][] = [
   ["Marcus Lim", "Singapore", ""],
 ];
 
+const MALAY_M = ["Hafiz", "Azlan", "Syafiq", "Faris", "Iskandar", "Luqman", "Danial", "Irfan", "Shahrul", "Nazri", "Fikri", "Zaid", "Afiq", "Hakimi"];
+const MALAY_F = ["Nurul Huda", "Aina Sofea", "Balqis", "Nabila", "Syahirah", "Amira", "Liyana", "Hidayah", "Zulaikha", "Farhana", "Izzati", "Maisarah", "Athirah", "Wardina"];
+const MALAY_FATHERS = ["Abdullah", "Ismail", "Othman", "Hamzah", "Razak", "Yaakob", "Mansor", "Bakar", "Hashim", "Idris", "Latif", "Daud", "Shukor", "Zainal"];
+const CHINESE_SURNAMES = ["Tan", "Lim", "Lee", "Wong", "Ng", "Chan", "Teoh", "Yap", "Low", "Chin", "Ooi", "Khoo", "Liew", "Foo"];
+const CHINESE_GIVEN = ["Jia Wen", "Kok Leong", "Hui Min", "Wei Jie", "Shu Fen", "Zhi Hao", "Li Ting", "Chun Hoe", "Yee Ling", "Kah Seng", "Xin Yi", "Boon Keat", "Mei Xuan", "Jun Hong"];
+const INDIAN_M = ["Suresh", "Ganesh", "Arun", "Prakash", "Dinesh", "Mohan", "Saravanan", "Kumaran"];
+const INDIAN_F = ["Shalini", "Devi", "Anitha", "Revathi", "Kumari", "Lakshmi", "Thivya", "Sangeetha"];
+const INDIAN_FATHERS = ["Krishnan", "Muthu", "Ramasamy", "Govindasamy", "Balakrishnan", "Selvam", "Arumugam", "Chandran"];
+
 const SOURCE_WEIGHTS: [BookingSource, number][] = [
   ["whatsapp", 30],
   ["airbnb", 24],
@@ -227,8 +236,43 @@ export function buildDemoSnapshot(now: ISODate = klToday()): Snapshot {
       created_at: ts(addDays(now, -int(60, 400))),
     };
   });
-  // Skew towards a core of regulars so repeat customers show up.
-  const pickGuest = () => (chance(0.45) ? guests[int(0, 8)] : pick(guests));
+  // A core of regulars returns; most other stays are first-time guests, as in a real homestay.
+  const usedNames = new Set(guests.map((g) => g.full_name));
+  const walkInGuest = (seenOn: ISODate): Guest => {
+    let full_name = "";
+    let country = "Malaysia";
+    for (let tries = 0; tries < 40 && (!full_name || usedNames.has(full_name)); tries++) {
+      const kind = weighted([["malay", 52], ["chinese", 26], ["indian", 12], ["abroad", 10]] as const);
+      country = "Malaysia";
+      if (kind === "malay") {
+        full_name = chance(0.5) ? `${pick(MALAY_M)} bin ${pick(MALAY_FATHERS)}` : `${pick(MALAY_F)} binti ${pick(MALAY_FATHERS)}`;
+      } else if (kind === "chinese") {
+        full_name = `${pick(CHINESE_SURNAMES)} ${pick(CHINESE_GIVEN)}`;
+      } else if (kind === "indian") {
+        full_name = chance(0.5) ? `${pick(INDIAN_M)} a/l ${pick(INDIAN_FATHERS)}` : `${pick(INDIAN_F)} a/p ${pick(INDIAN_FATHERS)}`;
+      } else {
+        full_name = `${pick(CHINESE_GIVEN)} ${pick(CHINESE_SURNAMES)}`;
+        country = "Singapore";
+      }
+    }
+    usedNames.add(full_name);
+    const first = full_name.split(" ")[0].toLowerCase().replace(/[^a-z]/g, "");
+    const guest: Guest = {
+      id: `g-${String(guests.length + 1).padStart(3, "0")}`,
+      business_id: biz,
+      full_name,
+      phone: `${country === "Singapore" ? "+65 9" : `+60 ${pick(prefixes)}`}-${int(200, 999)} ${int(1000, 9999)}`,
+      email: chance(0.6) ? `${first}${int(10, 99)}@example.com` : "",
+      country,
+      preferences: "",
+      notes: "",
+      created_at: ts(seenOn),
+    };
+    guests.push(guest);
+    return guest;
+  };
+  const regulars = guests.slice();
+  const pickGuest = (seenOn: ISODate) => (chance(0.22) ? regulars[int(0, 8)] : chance(0.3) ? pick(regulars) : walkInGuest(seenOn));
 
   /* ── Blocked dates ─────────────────────────────────────── */
   const blocked_dates: BlockedDate[] = [
@@ -366,7 +410,7 @@ export function buildDemoSnapshot(now: ISODate = klToday()): Snapshot {
       business_id: biz,
       reference: makeReference(i + 1, s.check_in),
       property_id: s.property_id,
-      guest_id: pickGuest().id,
+      guest_id: pickGuest(bookedOn).id,
       check_in: s.check_in,
       check_out: s.check_out,
       guests_count: int(2, property.max_guests),

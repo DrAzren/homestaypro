@@ -144,6 +144,8 @@ export async function leaveApp() {
   setDemoBrowser(false);
   useUi.setState({ viewAs: null, propertyId: "all" });
   teardownApp();
+  // A full reload on purpose: it drops every in-memory record of the account.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/login");
 }
 
@@ -255,7 +257,7 @@ export function Topbar() {
           <button
             type="button"
             onClick={() => useUi.setState({ searchOpen: true })}
-            className="group hidden h-10 w-full max-w-sm items-center gap-2.5 rounded-[12px] border border-line bg-surface/80 px-3 text-left text-sm text-faint transition-[border-color,box-shadow] duration-200 hover:border-[#cfd7e6] hover:shadow-[var(--shadow-card)] md:flex"
+            className="group hidden h-10 w-full max-w-sm items-center gap-2.5 rounded-[12px] border border-line bg-surface/80 px-3 text-left text-sm text-faint transition-[border-color,box-shadow] duration-200 hover:border-[#cfd7e6] hover:shadow-[var(--shadow-card)] md:flex lg:hidden xl:flex"
           >
             <Search className="size-4 text-muted" />
             <span className="flex-1 truncate">{t("Search bookings, guests, properties…", "Cari tempahan, tetamu, hartanah…")}</span>
@@ -269,7 +271,7 @@ export function Topbar() {
               type="button"
               aria-label={t("Search", "Cari")}
               onClick={() => useUi.setState({ searchOpen: true })}
-              className="flex size-10 items-center justify-center rounded-[12px] text-ink-2 transition-colors hover:bg-navy/5 md:hidden"
+              className="flex size-10 items-center justify-center rounded-[12px] text-ink-2 transition-colors hover:bg-navy/5 md:hidden lg:flex xl:hidden"
             >
               <Search className="size-[18px]" />
             </button>

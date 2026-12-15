@@ -113,8 +113,11 @@ export function ProgressBar({
   label?: string;
 }) {
   const pct = Math.max(0, Math.min(100, value));
+  const ref = React.useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-5% 0px" });
   return (
     <div
+      ref={ref}
       role="progressbar"
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
@@ -124,10 +127,9 @@ export function ProgressBar({
     >
       <motion.div
         className="h-full rounded-full"
-        style={{ background: color }}
-        initial={{ width: 0 }}
-        whileInView={{ width: `${pct}%` }}
-        viewport={{ once: true, margin: "-5% 0px" }}
+        style={{ background: color, width: 0 }}
+        initial={false}
+        animate={{ width: inView ? `${pct}%` : "0%" }}
         transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
       />
     </div>
@@ -167,6 +169,7 @@ export function Ring({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
+          style={{ strokeDashoffset: c }}
           initial={{ strokeDashoffset: c }}
           whileInView={{ strokeDashoffset: c * (1 - pct / 100) }}
           viewport={{ once: true }}

@@ -46,6 +46,15 @@ function translate(error: PostgrestError | { message: string; code?: string }): 
       "forbidden",
     );
   }
+  if (code === "23514") {
+    return new AppError(
+      {
+        en: "Some values are not valid (check the dates and amounts) — nothing was saved.",
+        ms: "Ada nilai yang tidak sah (semak tarikh dan amaun) — tiada apa yang disimpan.",
+      },
+      "invalid",
+    );
+  }
   if (code === "P0001") {
     // Raised deliberately by our own database functions (e.g. plan limits)
     return new AppError({ en: error.message, ms: error.message }, "rule");
@@ -92,19 +101,25 @@ export class SupabaseAdapter implements DataAdapter {
     const user = auth.user;
     this.userId = user.id;
 
-    let { data: membership, error } = await this.db
+    const first = await this.db
       .from("memberships")
       .select("role, business:businesses(*)")
       .eq("user_id", user.id)
       .limit(1)
       .maybeSingle();
-    if (error) throw translate(error);
+    if (first.error) throw translate(first.error);
+    let membership = first.data;
 
     if (!membership) {
-      // First sign-in without a business yet (e.g. e-mail confirmation flow): create one.
-      const name = (user.user_metadata?.business_name as string | undefined)?.trim() || "My Homestay Business";
-      const { error: rpcError } = await this.db.rpc("create_business", { p_name: name });
-      if (rpcError) throw translate(rpcError);
+      // First sign-in. If a business added this (confirmed) e-mail as staff, join it;
+      // otherwise this person is starting their own business account.
+      const { data: joined, error: inviteError } = await this.db.rpc("accept_staff_invite");
+      if (inviteError) throw translate(inviteError);
+      if (!joined) {
+        const name = (user.user_metadata?.business_name as string | undefined)?.trim() || "My Homestay Business";
+        const { error: rpcError } = await this.db.rpc("create_business", { p_name: name });
+        if (rpcError) throw translate(rpcError);
+      }
       const again = await this.db
         .from("memberships")
         .select("role, business:businesses(*)")
