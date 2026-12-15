@@ -3,6 +3,7 @@
 import { Check, Lock, Minus, MoreHorizontal, Pencil, Plus, Trash2, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
+import { useResetOn } from "@/components/ui/use-last";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Avatar, Badge, DemoTag, EmptyState } from "@/components/ui/display";
@@ -29,11 +30,11 @@ function StaffDialog({ open, onClose, staff }: { open: boolean; onClose: () => v
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
 
-  React.useEffect(() => {
-    if (!open) return;
+  useResetOn(open ? (staff ?? "new") : null, (key) => {
+    if (!key) return;
     setErrors({});
     setForm(staff ? { full_name: staff.full_name, phone: staff.phone, email: staff.email, role: staff.role, active: staff.active } : { full_name: "", phone: "", email: "", role: "cleaner", active: true });
-  }, [open, staff]);
+  });
 
   // Only the owner hands out the admin role; nobody creates a second owner here.
   const roleOptions = ROLES.filter((r) => r !== "owner" && (r !== "admin" || myRole === "owner")).map((r) => ({

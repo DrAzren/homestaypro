@@ -17,6 +17,7 @@ import { savePayment } from "@/store/actions";
 import { useApp } from "@/store/app";
 import { useLang, useT } from "@/store/hooks";
 import { ui, useUi } from "@/store/ui";
+import { useLast, useResetOn } from "@/components/ui/use-last";
 
 /** Record a deposit, balance payment, other payment or refund against a booking. */
 export function PaymentDialog() {
@@ -27,9 +28,7 @@ export function PaymentDialog() {
   const payments = useApp((s) => s.payments);
   const guests = useApp((s) => s.guests);
   // Keep the last target while the dialog animates out.
-  const last = React.useRef(target);
-  if (target) last.current = target;
-  const cur = target ?? last.current;
+  const cur = useLast(target);
   const booking = bookings.find((b) => b.id === cur?.bookingId);
   const editing = cur?.paymentId ? payments.find((p) => p.id === cur.paymentId) : undefined;
 
@@ -48,7 +47,7 @@ export function PaymentDialog() {
   );
   const summary = booking ? paymentSummary(booking, others) : null;
 
-  React.useEffect(() => {
+  useResetOn(target, (target) => {
     if (!target) return;
     const s = useApp.getState();
     const b = s.bookings.find((x) => x.id === target.bookingId);
@@ -72,7 +71,7 @@ export function PaymentDialog() {
       setNotes("");
     }
     setError("");
-  }, [target]);
+  });
 
   if (!booking || !summary) return null;
   const guest = guests.find((g) => g.id === booking.guest_id);

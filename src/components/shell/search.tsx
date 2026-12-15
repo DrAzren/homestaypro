@@ -5,6 +5,7 @@ import { BedDouble, Building2, Search, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
+import { useResetOn } from "@/components/ui/use-last";
 import { BOOKING_STATUS } from "@/lib/constants";
 import { fmtDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -41,9 +42,9 @@ export function SearchPalette() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  React.useEffect(() => {
+  useResetOn(open, (open) => {
     if (!open) setQuery("");
-  }, [open]);
+  });
 
   const go = (fn: () => void) => {
     setOpen(false);

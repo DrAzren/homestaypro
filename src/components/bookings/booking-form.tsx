@@ -18,6 +18,7 @@ import { saveBooking } from "@/store/actions";
 import { createRow, useApp } from "@/store/app";
 import { useLang, useT } from "@/store/hooks";
 import { ui, useUi } from "@/store/ui";
+import { useResetOn } from "@/components/ui/use-last";
 
 const NEW_GUEST = "__new__";
 
@@ -65,7 +66,7 @@ export function BookingFormDialog() {
   const [saving, setSaving] = React.useState(false);
 
   // Initialise whenever the dialog opens.
-  React.useEffect(() => {
+  useResetOn(target, (target) => {
     if (!target) return;
     const b = target.id ? useApp.getState().bookings.find((x) => x.id === target.id) : undefined;
     const d = target.draft ?? {};
@@ -93,7 +94,7 @@ export function BookingFormDialog() {
     setErrors({});
     setManualPrice(!!b);
     setManualDeposit(!!b);
-  }, [target]);
+  });
 
   const property = properties.find((p) => p.id === f?.property_id);
   const quote = React.useMemo(
@@ -102,17 +103,17 @@ export function BookingFormDialog() {
   );
 
   // Keep prices in step with the quote until the user overrides them.
-  React.useEffect(() => {
-    if (!quote || manualPrice) return;
+  useResetOn(quote && !manualPrice ? `${quote.accommodation}|${quote.cleaning_fee}` : null, (key) => {
+    if (!key || !quote) return;
     setF((s) => (s ? { ...s, accommodation: String(quote.accommodation), cleaning: String(quote.cleaning_fee) } : s));
-  }, [quote, manualPrice]);
+  });
 
   const total = f ? round2(num(f.accommodation) + num(f.cleaning) + num(f.extras)) : 0;
-  React.useEffect(() => {
-    if (manualDeposit || !f) return;
-    const suggested = total > 0 ? Math.min(total, Math.max(100, Math.round((total * 0.3) / 10) * 10)) : 0;
+  useResetOn(manualDeposit || !f ? null : total, (key) => {
+    if (key === null) return;
+    const suggested = key > 0 ? Math.min(key, Math.max(100, Math.round((key * 0.3) / 10) * 10)) : 0;
     setF((s) => (s ? { ...s, deposit: String(suggested) } : s));
-  }, [total, manualDeposit]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   const conflicts = React.useMemo(() => {
     if (!f || !f.property_id || f.check_out <= f.check_in) return [];

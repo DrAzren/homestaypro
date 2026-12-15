@@ -2,6 +2,7 @@
 
 import { Check, CreditCard, FlaskConical, Receipt, Sparkles } from "lucide-react";
 import * as React from "react";
+import { useResetOn } from "@/components/ui/use-last";
 import { toast } from "sonner";
 import { ProgressBar } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -28,9 +29,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | null; onClose: () => void 
   const propertyCount = useApp((s) => s.properties.length);
   const [state, setState] = React.useState<CheckoutState>({ phase: "review" });
 
-  React.useEffect(() => {
+  useResetOn(plan, (plan) => {
     if (plan) setState({ phase: "review" });
-  }, [plan]);
+  });
 
   if (!plan) return null;
   const upgrade = ORDER.indexOf(plan.id) > ORDER.indexOf(current);

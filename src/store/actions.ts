@@ -190,6 +190,15 @@ export async function setBookingStatus(id: ID, status: BookingStatus): Promise<{
       "invalid",
     );
   }
+  if (status === "checked_in" && booking.check_in > today()) {
+    throw new AppError(
+      {
+        en: `This stay starts on ${fmtDate(booking.check_in)}. Change the dates first if the guest is arriving early.`,
+        ms: `Penginapan ini bermula pada ${fmtDate(booking.check_in)}. Tukar tarikh dahulu jika tetamu tiba awal.`,
+      },
+      "invalid",
+    );
+  }
   assertBookable({ ...booking, status });
   const hadTask = state().housekeeping_tasks.some((t) => t.booking_id === id);
   const saved = await updateRow("bookings", id, {
@@ -292,7 +301,8 @@ export async function setTaskStatus(id: ID, status: HousekeepingTask["status"]):
 export async function resolveIssue(id: ID, actual_cost: number, recordExpense: boolean): Promise<MaintenanceIssue> {
   const issue = state().maintenance_issues.find((m) => m.id === id);
   if (!issue) throw new AppError({ en: "Issue not found.", ms: "Isu tidak dijumpai." }, "not_found");
-  let expense_id = issue.expense_id;
+  // The linked expense may have been deleted since; then a new one can be recorded.
+  let expense_id = issue.expense_id && state().expenses.some((e) => e.id === issue.expense_id) ? issue.expense_id : null;
   if (recordExpense && actual_cost > 0 && !expense_id) {
     const expense = await createRow("expenses", {
       property_id: issue.property_id,

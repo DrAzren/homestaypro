@@ -8,6 +8,7 @@ import { errorText } from "@/lib/data/adapter";
 import { useLang, useT } from "@/store/hooks";
 import { useUi } from "@/store/ui";
 import { Button } from "./button";
+import { useLast } from "./use-last";
 
 /** Renders the confirmation dialog requested through `ui.confirm(...)`. Mounted once in the app shell. */
 export function ConfirmHost() {
@@ -16,9 +17,7 @@ export function ConfirmHost() {
   const lang = useLang();
   const [busy, setBusy] = React.useState(false);
   // Keep the last request while the close animation plays.
-  const last = React.useRef(request);
-  if (request) last.current = request;
-  const r = request ?? last.current;
+  const r = useLast(request);
   const close = () => useUi.setState({ confirm: null });
   const danger = r?.tone !== "default";
 

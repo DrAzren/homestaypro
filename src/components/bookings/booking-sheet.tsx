@@ -42,6 +42,7 @@ import { deleteBooking, setBookingStatus, setPaymentVerified } from "@/store/act
 import { deleteRow, useApp } from "@/store/app";
 import { useCan, useLang, useT } from "@/store/hooks";
 import { ui, useUi } from "@/store/ui";
+import { useLast, useResetOn } from "@/components/ui/use-last";
 import { BookingStatusBadge, PaymentStatusBadge, SourceTag, VerifiedBadge } from "./badges";
 
 const ACTION_LABEL: Record<BookingStatus, { en: string; ms: string }> = {
@@ -65,16 +66,15 @@ export function BookingSheet() {
   const [reveal, setReveal] = React.useState(false);
   const [busy, setBusy] = React.useState<BookingStatus | null>(null);
 
-  const last = React.useRef(id);
-  if (id) last.current = id;
-  const booking = useApp((s) => s.bookings.find((b) => b.id === (id ?? last.current)));
+  const shownId = useLast(id);
+  const booking = useApp((s) => s.bookings.find((b) => b.id === shownId));
   const guest = useApp((s) => s.guests.find((g) => g.id === booking?.guest_id));
   const property = useApp((s) => s.properties.find((p) => p.id === booking?.property_id));
   const allPayments = useApp((s) => s.payments);
   const business = useApp((s) => s.business);
   const task = useApp((s) => s.housekeeping_tasks.find((k) => k.booking_id === booking?.id));
 
-  React.useEffect(() => setReveal(false), [id]);
+  useResetOn(id, () => setReveal(false));
 
   const payments = React.useMemo(
     () => sortBy(allPayments.filter((p) => p.booking_id === booking?.id), (p) => p.paid_at + p.created_at, "desc"),
@@ -220,7 +220,7 @@ export function BookingSheet() {
         ) : undefined
       }
     >
-      <div className="grid gap-5">
+      <div className="grid grid-cols-1 gap-5">
         {/* Stay */}
         <section className="overflow-hidden rounded-2xl border border-line">
           <div className="flex items-center gap-3 border-b border-line-soft bg-canvas/60 p-4">

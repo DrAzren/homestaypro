@@ -101,13 +101,14 @@ export class SupabaseAdapter implements DataAdapter {
     const user = auth.user;
     this.userId = user.id;
 
-    let { data: membership, error } = await this.db
+    const first = await this.db
       .from("memberships")
       .select("role, business:businesses(*)")
       .eq("user_id", user.id)
       .limit(1)
       .maybeSingle();
-    if (error) throw translate(error);
+    if (first.error) throw translate(first.error);
+    let membership = first.data;
 
     if (!membership) {
       // First sign-in. If a business added this (confirmed) e-mail as staff, join it;

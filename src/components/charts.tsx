@@ -161,7 +161,7 @@ export function BarList({ items, className, emptyLabel }: { items: BarListItem[]
           <div className="h-2 overflow-hidden rounded-full bg-navy/[0.06]">
             <motion.div
               className="h-full rounded-full"
-              style={{ background: it.color ?? "var(--color-royal)" }}
+              style={{ background: it.color ?? "var(--color-royal)", width: 0 }}
               initial={{ width: 0 }}
               whileInView={{ width: `${Math.max(1.5, (Math.abs(it.value) / max) * 100)}%` }}
               viewport={{ once: true }}

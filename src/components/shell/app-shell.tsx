@@ -53,6 +53,8 @@ function useSession() {
     if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT" && useApp.getState().mode === "supabase" && useApp.getState().status === "ready") {
+        // A full reload on purpose: it drops every in-memory record of the account.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/login");
       }
     });
